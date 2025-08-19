@@ -26,6 +26,7 @@ struct Page {
     /// If's true tell the code to stop when see other pages
     already_inapage: bool,
 }
+
 /// All the metadata relatede things
 #[derive(PartialEq)]
 struct Metadata {
@@ -121,11 +122,13 @@ fn read_mtf(file: &String, language: String, selected_page: String) -> Vec<Strin
     return page.page_buffer;
 }
 
+
+/// Read the metadata
 fn read_metadata(file: &String) -> Vec<String> {
     let open_file = fs::read_to_string(file);
-    let mut minus_counter: u8 = 0;
-    let mut language_select: bool = false;
-    let mut language_buffer: Vec<String> = Vec::new();
+    let mut twopoint_counter: u8 = 0;
+    let mut metadataopt_select: bool = false;
+    let mut metadataopt_buffer: Vec<String> = Vec::new();
     let mut metadata = Metadata {
         save_metadata: false,
         metadata_buffer: Vec::new(),
@@ -135,39 +138,40 @@ fn read_metadata(file: &String) -> Vec<String> {
 
     // Verify the language
     for n in open_file.unwrap().chars() {
-        if language_select && language_buffer.concat() == "end" && n.to_string() == '\n'.to_string()
+        // Secides when the metadata text should stop
+        if metadataopt_select && metadataopt_buffer.concat() == "end" && n.to_string() == '\n'.to_string()
         {
             break;
         }
 
-        if language_select
-            && language_buffer.concat() == "metadata"
+        if metadataopt_select
+            && metadataopt_buffer.concat() == "metadata"
             && n.to_string() == '\n'.to_string()
         {
-            // Advances to the metadata number search after comfirming that's the correct language
+        // Advances to the metadata text
             metadata.save_metadata = true;
-        } else if language_select
-            && language_buffer.concat() != "metadata"
+        } else if metadataopt_select
+            && metadataopt_buffer.concat() != "metadata"
             && n.to_string() == '\n'.to_string()
         {
-            // Reset the counter if finds a character that's not '-'
-            minus_counter = 0;
+            // Reset the counter if finds a character that's not ':'
+            twopoint_counter = 0;
         }
 
         //  If n = ":" increase by 1 the minus counter
         //  if not decreases to 0 the counter.
         if n.to_string() == ":".to_string() {
-            minus_counter += 1;
-        } else if language_select {
-            // If is true push the n value to the language_buffer
+            twopoint_counter += 1;
+        } else if metadataopt_select {
+            // If is true push the n value to the metadataopt_buffer
             // to be checked after a '\n'
-            language_buffer.push(n.to_string());
-            minus_counter = 0;
+            metadataopt_buffer.push(n.to_string());
+            twopoint_counter = 0;
         } else {
-            minus_counter = 0;
+            twopoint_counter = 0;
         }
 
-        // If metadata.save_page is true
+        // If metadata.save_metadata is true
         // Initialize the metadata.page_buffer with the n value
         // and sing true over the metadata.alread_inapage
         if metadata.save_metadata {
@@ -176,13 +180,13 @@ fn read_metadata(file: &String) -> Vec<String> {
         }
 
         if n.to_string() == "\n".to_string() {
-            language_buffer.clear();
+            metadataopt_buffer.clear();
             metadata.metadata_opt_buffer.clear();
         }
 
-        if !metadata.already_inmetadata && minus_counter == 3 {
-            language_select = true;
-        } else if metadata.already_inmetadata && minus_counter == 3 {
+        if !metadata.already_inmetadata && twopoint_counter == 3 {
+            metadataopt_select = true;
+        } else if metadata.already_inmetadata && twopoint_counter == 3 {
             return metadata.metadata_buffer;
         }
     }
