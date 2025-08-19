@@ -6,7 +6,8 @@ fn main() {
     // Read the arguments
     if args[1].as_str() == "--read" {
         let selected_page = read_mtf(&args[2], args[3].clone(), args[4].clone());
-        println!("{}", selected_page.concat());
+        let colored_text = coloring_page(selected_page);
+        println!("{}", colored_text);
     }
 }
 
@@ -70,6 +71,7 @@ fn read_mtf(file: &String, language: String, selected_page: String) -> Vec<Strin
             // If is true push the n value to the language_buffer
             // to be checked after a '\n' 
             language_buffer.push(n.to_string());
+            minus_counter = 0;
         } else {
             minus_counter = 0;
         }
@@ -96,4 +98,13 @@ fn read_mtf(file: &String, language: String, selected_page: String) -> Vec<Strin
     }
     // Returns the actual page content
     return page.page_buffer
+}
+
+
+fn coloring_page(content: Vec<String>) -> String {
+    let colored_text = content.concat()
+        .replace("$#[bold]", "\x1b[1m")
+        .replace("$#[underline]", "\x1b[4m")
+        .replace("$#[end]", "\x1b[0m");
+    return colored_text
 }
