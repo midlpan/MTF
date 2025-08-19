@@ -6,23 +6,37 @@ fn main() {
     // Read the arguments
     if args[1].as_str() == "--read" {
         let selected_page = read_mtf(&args[2], args[3].clone(), args[4].clone());
-        let colored_text = coloring_page(selected_page);
+        let colored_text = color_page(selected_page);
         println!("{}", colored_text);
+    } else if args[1].as_str() == "--seek" {
+        let metadata = read_metadata(&args[2].clone());
+        println!("{}", metadata.concat());
     }
 }
-
 
 /// All the page relatede things
 #[derive(PartialEq)]
 struct Page {
     /// If's true starts save the characters on a buffer
-    save_page: bool, 
+    save_page: bool,
     /// It's the place to save the characters when save_page is true
     page_buffer: Vec<String>,
     /// The Buffer where page numbers should be saved before being selected
     pagenum_buffer: Vec<String>,
     /// If's true tell the code to stop when see other pages
     already_inapage: bool,
+}
+/// All the metadata relatede things
+#[derive(PartialEq)]
+struct Metadata {
+    /// If's true starts save the characters on a buffer
+    save_metadata: bool,
+    /// It's the place to save the characters when save_metadata is true
+    metadata_buffer: Vec<String>,
+    /// The Buffer where page numbers should be saved before being selected
+    metadata_opt_buffer: Vec<String>,
+    /// If's true tell the code to stop when see other pages
+    already_inmetadata: bool,
 }
 
 /// Read the MTF document
@@ -41,10 +55,16 @@ fn read_mtf(file: &String, language: String, selected_page: String) -> Vec<Strin
 
     // Verify the language
     for n in open_file.unwrap().chars() {
-        if language_select && language_buffer.concat() == language && n.to_string() == '\n'.to_string() {
+        if language_select
+            && language_buffer.concat() == language
+            && n.to_string() == '\n'.to_string()
+        {
             // Advances to the page number search after comfirming that's the correct language
             next_value = true;
-        } else if language_select && language_buffer.concat() != language && n.to_string() == '\n'.to_string() {
+        } else if language_select
+            && language_buffer.concat() != language
+            && n.to_string() == '\n'.to_string()
+        {
             // Reset the counter if finds a character that's not '-'
             minus_counter = 0;
         }
@@ -54,11 +74,13 @@ fn read_mtf(file: &String, language: String, selected_page: String) -> Vec<Strin
             // If is right push the n value to the page.pagenum_buffer
             // to be checked after a '\n'
             page.pagenum_buffer.push(n.to_string());
-        } 
-
+        }
 
         // Verify if is the correct page
-        if next_value && n.to_string() == "\n".to_string() && page.pagenum_buffer.concat() == selected_page {
+        if next_value
+            && n.to_string() == "\n".to_string()
+            && page.pagenum_buffer.concat() == selected_page
+        {
             page.save_page = true;
             next_value = false;
         }
@@ -69,7 +91,7 @@ fn read_mtf(file: &String, language: String, selected_page: String) -> Vec<Strin
             minus_counter += 1;
         } else if language_select {
             // If is true push the n value to the language_buffer
-            // to be checked after a '\n' 
+            // to be checked after a '\n'
             language_buffer.push(n.to_string());
             minus_counter = 0;
         } else {
@@ -92,19 +114,86 @@ fn read_mtf(file: &String, language: String, selected_page: String) -> Vec<Strin
         if !page.already_inapage && minus_counter == 3 {
             language_select = true;
         } else if page.already_inapage && minus_counter == 3 {
-            return page.page_buffer; 
+            return page.page_buffer;
         }
-         
     }
     // Returns the actual page content
-    return page.page_buffer
+    return page.page_buffer;
 }
 
+fn read_metadata(file: &String) -> Vec<String> {
+    let open_file = fs::read_to_string(file);
+    let mut minus_counter: u8 = 0;
+    let mut language_select: bool = false;
+    let mut language_buffer: Vec<String> = Vec::new();
+    let mut metadata = Metadata {
+        save_metadata: false,
+        metadata_buffer: Vec::new(),
+        metadata_opt_buffer: Vec::new(),
+        already_inmetadata: false,
+    };
 
-fn coloring_page(content: Vec<String>) -> String {
-    let colored_text = content.concat()
+    // Verify the language
+    for n in open_file.unwrap().chars() {
+        if language_select && language_buffer.concat() == "end" && n.to_string() == '\n'.to_string()
+        {
+            break;
+        }
+
+        if language_select
+            && language_buffer.concat() == "metadata"
+            && n.to_string() == '\n'.to_string()
+        {
+            // Advances to the metadata number search after comfirming that's the correct language
+            metadata.save_metadata = true;
+        } else if language_select
+            && language_buffer.concat() != "metadata"
+            && n.to_string() == '\n'.to_string()
+        {
+            // Reset the counter if finds a character that's not '-'
+            minus_counter = 0;
+        }
+
+        //  If n = ":" increase by 1 the minus counter
+        //  if not decreases to 0 the counter.
+        if n.to_string() == ":".to_string() {
+            minus_counter += 1;
+        } else if language_select {
+            // If is true push the n value to the language_buffer
+            // to be checked after a '\n'
+            language_buffer.push(n.to_string());
+            minus_counter = 0;
+        } else {
+            minus_counter = 0;
+        }
+
+        // If metadata.save_page is true
+        // Initialize the metadata.page_buffer with the n value
+        // and sing true over the metadata.alread_inapage
+        if metadata.save_metadata {
+            metadata.metadata_buffer.push(n.to_string());
+            metadata.already_inmetadata = true;
+        }
+
+        if n.to_string() == "\n".to_string() {
+            language_buffer.clear();
+            metadata.metadata_opt_buffer.clear();
+        }
+
+        if !metadata.already_inmetadata && minus_counter == 3 {
+            language_select = true;
+        } else if metadata.already_inmetadata && minus_counter == 3 {
+            return metadata.metadata_buffer;
+        }
+    }
+    metadata.metadata_buffer
+}
+
+fn color_page(content: Vec<String>) -> String {
+    let colored_text = content
+        .concat()
         .replace("$#[bold]", "\x1b[1m")
         .replace("$#[underline]", "\x1b[4m")
         .replace("$#[end]", "\x1b[0m");
-    return colored_text
+    return colored_text;
 }
