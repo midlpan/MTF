@@ -11,6 +11,10 @@ fn main() {
     } else if args[1].as_str() == "--seek" {
         let metadata = read_metadata(&args[2].clone());
         println!("{}", metadata.concat());
+    } else if args[1].as_str() == "--help" {
+        print_help();
+    } else if args[1].as_str() == "-h" {
+        print_help();
     }
 }
 
@@ -122,7 +126,6 @@ fn read_mtf(file: &String, language: String, selected_page: String) -> Vec<Strin
     return page.page_buffer;
 }
 
-
 /// Read the metadata
 fn read_metadata(file: &String) -> Vec<String> {
     let open_file = fs::read_to_string(file);
@@ -139,7 +142,9 @@ fn read_metadata(file: &String) -> Vec<String> {
     // Verify the language
     for n in open_file.unwrap().chars() {
         // Secides when the metadata text should stop
-        if metadataopt_select && metadataopt_buffer.concat() == "end" && n.to_string() == '\n'.to_string()
+        if metadataopt_select
+            && metadataopt_buffer.concat() == "end"
+            && n.to_string() == '\n'.to_string()
         {
             break;
         }
@@ -148,7 +153,7 @@ fn read_metadata(file: &String) -> Vec<String> {
             && metadataopt_buffer.concat() == "metadata"
             && n.to_string() == '\n'.to_string()
         {
-        // Advances to the metadata text
+            // Advances to the metadata text
             metadata.save_metadata = true;
         } else if metadataopt_select
             && metadataopt_buffer.concat() != "metadata"
@@ -200,4 +205,20 @@ fn color_page(content: Vec<String>) -> String {
         .replace("$#[underline]", "\x1b[4m")
         .replace("$#[end]", "\x1b[0m");
     return colored_text;
+}
+
+fn print_help() {
+    println!("
+        A way to read MTF files
+
+        Usage: mtf [OPTION] [FILE]...
+
+        Arguments:
+            [OPTION] [FILE] [LANGUAGE] [PAGE]
+
+        Options:
+            --read              Read a MTF file and display the content by the page and language selected.
+            --seek              Read the metadata part of the MTF file.
+            -h|--help           Display this message.
+        ")
 }
