@@ -8,7 +8,8 @@ fn main() {
     if args[1].as_str() == "--read" {
         let selected_page = read_mtf(&args[2], args[3].clone(), args[4].clone());
         let colored_text = color_page(selected_page);
-        println!("{}", colored_text);
+        let linked_page = files_link(colored_text);
+        println!("{}", linked_page);
     } else if args[1].as_str() == "--seek" {
         let metadata = read_metadata(&args[2].clone());
         println!("{}", metadata.concat());
@@ -211,7 +212,6 @@ fn color_page(content: Vec<String>) -> String {
     let binding = colored_text.clone();
     // Captures all RGB codes
     let mut rgb_matches = rgb_regex.captures_iter(&binding);
-    let mut counter: usize = 0;
     // Deals with RGB codes by replacing them with ANSI escape codes
     loop {
         match rgb_matches.next() {
@@ -227,7 +227,29 @@ fn color_page(content: Vec<String>) -> String {
             }
             None => return colored_text,
         }
-        counter += 1;
+    }
+}
+
+fn files_link(content: String) -> String {
+    // Create the regex to capture file links in the text
+    let link_regex = Regex::new(r"\[\[(.*?)\]\]").unwrap();
+    let binding = content.clone();
+    // Captures all file links
+    let mut links_matches = link_regex.captures_iter(&binding);
+    let mut addlinked_content = content.clone();
+    loop {
+        match links_matches.next() {
+            Some(link_select) => {
+                let link_tag = link_select
+                    .get(0)
+                    .unwrap()
+                    .as_str()
+                    .replace("[[", "\x1b[1m\x1b[4m\x1b[31;34m")
+                    .replace("]]", "\x1b[0m");
+                addlinked_content = content.replace(link_select.get(0).unwrap().as_str(), &link_tag);
+            }
+            None => return addlinked_content,
+        };
     }
 }
 
