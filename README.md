@@ -1,4 +1,4 @@
-# MTF
+# MTF
 Matroska Text File
 
 ## What's a MTF?
@@ -12,8 +12,10 @@ A Matroska Text File (MTF) is a format based on Plain Text, which allows you to 
 | :::end        | End's the metadata content
 | ---anylanguage| Sets a language
 | [LANGUAGE]\n NUMBER | Sets a page
+| [[LINK]]      | Adds a Link (mostly to files)
 | $#[bold]      | Starts bold text
 | $#[underline] | Starts underlined text
+| $#[rgb(R, G, B)] | Turn the text after these RGB
 | $#[end]       | End's all types of special text like underlined and bold
 
 ### Example of writing metadata:
