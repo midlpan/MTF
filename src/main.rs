@@ -15,9 +15,15 @@ fn main() {
         println!("{}", metadata.concat());
     } else if args[1].as_str() == "--help" {
         print_help();
+    } else if args[1].as_str() == "--version" {
+        print_version();
     } else if args[1].as_str() == "-h" {
         print_help();
     }
+}
+
+fn print_version() {
+    println!("mtf version - 0.1.1");
 }
 
 /// All the page relatede things
@@ -266,5 +272,6 @@ fn print_help() {
             --read              Read a MTF file and display the content by the page and language selected.
             --seek              Read the metadata part of the MTF file.
             -h|--help           Display this message.
+            --version           Display the version of the program.
         ")
 }
