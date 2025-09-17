@@ -238,7 +238,7 @@ fn print_help() {
         Usage: mtf [OPTION] [FILE]...
 
         Arguments:
-            [OPTION] [FILE] [LANGUAGE] [PAGE]
+            mtf [OPTION] [FILE] [LANGUAGE] [PAGE]
 
         Options:
             --read              Read a MTF file and display the content by the page and language selected.
