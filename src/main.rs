@@ -1,3 +1,4 @@
+use regex::Regex;
 use std::env;
 use std::fs;
 
@@ -198,13 +199,36 @@ fn read_metadata(file: &String) -> Vec<String> {
     metadata.metadata_buffer
 }
 
+/// Add color efects to the text with ANSI escape codes
 fn color_page(content: Vec<String>) -> String {
-    let colored_text = content
+    let mut colored_text = content
         .concat()
         .replace("$#[bold]", "\x1b[1m")
         .replace("$#[underline]", "\x1b[4m")
         .replace("$#[end]", "\x1b[0m");
-    return colored_text;
+    // Create the regex to capture RGB codes in the text
+    let rgb_regex = Regex::new(r"\$#\[rgb\([0-9]{3}, [0-9]{3}, [0-9]{3}\)\]").unwrap();
+    let binding = colored_text.clone();
+    // Captures all RGB codes
+    let mut rgb_matches = rgb_regex.captures_iter(&binding);
+    let mut counter: usize = 0;
+    // Deals with RGB codes by replacing them with ANSI escape codes
+    loop {
+        match rgb_matches.next() {
+            Some(rgb_select) => {
+                let rgb_tag = rgb_select
+                    .get(0)
+                    .unwrap()
+                    .as_str()
+                    .replace("$#[rgb(", "\x1b[38;2;")
+                    .replace(")]", "m")
+                    .replace(", ", ";");
+                colored_text = colored_text.replace(rgb_select.get(0).unwrap().as_str(), &rgb_tag);
+            }
+            None => return colored_text,
+        }
+        counter += 1;
+    }
 }
 
 fn print_help() {
