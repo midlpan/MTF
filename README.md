@@ -1,5 +1,7 @@
-# MTF
+# MTF
 Matroska Text File
+###### version 0.1.1
+
 ## What's a MTF?
 A Matroska Text File (MTF) is a format based on Plain Text, which allows you to divide a text document by pages, languages, metadata and bold and underlined text.
 
